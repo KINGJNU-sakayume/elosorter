@@ -145,6 +145,7 @@ npm run dev          # 개발 서버
 npm run lint         # ESLint
 npm run typecheck    # tsc -b
 npm test             # 단위 테스트 (Vitest)
+npm run test:watch   # 변경을 감시하며 다시 실행
 npm run bench        # 정렬 알고리즘 시뮬레이션 (빠른 버전, 회귀 검사 포함)
 npm run bench:full   # 문서에 실린 전체 시뮬레이션 (약 10분)
 npm run board:sample # 보드 예시 출력(board/sample.json) 다시 만들기
@@ -174,7 +175,8 @@ src/
 bench/         가상 사용자 시뮬레이션 (v1 알고리즘 재현 포함)
 board/         보드 타일 예시 출력 (지어낸 값)
 e2e/           브라우저 E2E 스모크 (수동 실행)
-docs/          분석 문서
+docs/          분석 문서 (ANALYSIS, RANKING_RESEARCH_2026, MOBILE_PLAYBACK_RESEARCH)
+.github/workflows/  ci.yml (검사) · deploy.yml (GitHub Pages 배포)
 ```
 
 ## 데이터 형식
