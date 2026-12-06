@@ -140,8 +140,8 @@ export default function SortPhase() {
       >
         <div className="sort-fit flex flex-col gap-4 max-lg:self-stretch sm:gap-5 lg:gap-6">
           <div key={`${a.id}|${b.id}`} className="grid grid-cols-2 gap-(--gap) max-lg:my-auto">
-            <CompareCard track={a} side="A" playKey="A" onPick={() => choose(1)} />
-            <CompareCard track={b} side="B" playKey="B" onPick={() => choose(0)} />
+            <CompareCard track={a} side="A" playKey="A" />
+            <CompareCard track={b} side="B" playKey="B" />
           </div>
 
           <ChoiceScale onChoose={choose} />

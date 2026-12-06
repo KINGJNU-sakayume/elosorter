@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, LoaderCircle, Pause, Play } from 'lucide-react';
 import SpotifyLogo from '../components/SpotifyLogo';
 import { claimEmbed, releaseEmbed, stopEmbed } from './embedPlayback';
+import { stopPreview } from './previewAudio';
 
 /**
  * Compact fallback based on Spotify's official iFrame API. Keep Spotify's unmodified
@@ -86,6 +87,8 @@ export default function EmbedPlayer({ trackId, title }: { trackId: string; title
             embed.addListener('ready', () => { if (!cancelled) setReady(true); });
             embed.addListener('playback_started', () => {
               if (cancelled) return;
+              // 펼친 플레이어를 직접 눌러 시작한 경우도 있다: 미리듣기와 겹치지 않게 즉시 멈춘다
+              stopPreview({ immediate: true });
               claimEmbed(embed);
               setPlaying(true);
             });
@@ -117,6 +120,7 @@ export default function EmbedPlayer({ trackId, title }: { trackId: string; title
       stopEmbed(embed);
       setPlaying(false);
     } else {
+      stopPreview({ immediate: true });
       claimEmbed(embed);
       embed.play();
       // Wait for playback_update instead of pretending playback succeeded.

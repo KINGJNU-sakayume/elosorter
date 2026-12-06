@@ -71,6 +71,7 @@ Spotify Developer Policy는 Spotify 콘텐츠를 다른 서비스의 스트림·
 - Embed 재생: `EmbedPlayer`의 `playback_started` 리스너와 `toggle`의 재생 분기에서 `stopPreview()`를 부른다.
 - 선택·건너뛰기·되돌리기는 이미 `pause()`를 부르므로 그대로 미리듣기도 멈춘다.
 - 쌍이 바뀌면 `CompareCard`가 새로 마운트되며(부모의 `key`) unmount 정리로 정지한다.
+- 우리 함수를 거치지 않고 Spotify가 시작된 경우(미디어 키, 다른 기기에서 넘겨받기 등): `PlayerProvider`의 effect가 `player.isPlaying`이 false에서 true로 바뀌는 순간에만 `stopPreview({ immediate: true })`를 부른다(처음부터 true, true→true, true→false는 건드리지 않음). 바깥에서 시작된 Spotify가 이기고, 반대 방향(미리듣기 시작 시 Spotify 정지)은 기존대로 `player.pause()`가 맡는다.
 
 ## 4. iTunes 조회
 
@@ -111,6 +112,10 @@ Spotify Developer Policy는 Spotify 콘텐츠를 다른 서비스의 스트림·
 
 - `startPreview(url): Promise<'playing' | 'blocked' | 'error'>`: 이전 소리를 즉시 끊고, 볼륨 0에서 `PREVIEW_VOLUME = 0.8`까지 0.12초 페이드인.
 - `stopPreview()`: 0.15초 페이드아웃 후 `pause()`하고 볼륨을 되돌린다. 재생 중이 아니면 아무것도 안 한다. 즉시 다시 `startPreview`가 오면 페이드아웃을 취소한다.
+- `stopPreview({ immediate: true })`: 페이드 없이 바로 `pause()`한다. 페이드아웃 도중에 오면 페이드를 취소하고 바로 멈춘다.
+  - 즉시 정지: Spotify 소리가 시작되는 모든 경로 — `PlayerProvider`가 감싼 `play`·`toggle`·`cue`, `isPlaying` 전환 effect, `EmbedPlayer`의 `playback_started`와 `toggle` 재생 분기. 감싼 `pause`(선택·건너뛰기·되돌리기 포함)도 즉시 정지. 겹침 방지가 목적이라 소리를 끄는 데 시간을 쓰지 않는다.
+  - 페이드 정지(기본): 마우스가 아트를 떠날 때와 컴포넌트 unmount만. Spotify 소리가 끼어 있지 않아 겹칠 일이 없다.
+  - 반대 방향은 그대로: 미리듣기를 시작하기 전에 `player.pause()`를 먼저 부르고, 미리듣기는 0.12초 페이드인으로 시작한다.
 - `onEnded`와 `onError` 콜백 등록 함수 제공.
 - 페이드는 `setTimeout`/`requestAnimationFrame` 중 하나로 하되, 테스트에서 가짜 타이머로 검증할 수 있게 시간은 `now()`를 주입받는다.
 
