@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { loadConfig, saveConfig } from '../services/config';
+import { setPreviewEnabled, usePreviewEnabled } from '../services/preview/enabled';
 import { useTheme } from '../theme/context';
 import type { Theme } from '../theme/context';
 import Button from './ui/Button';
@@ -11,6 +12,11 @@ import Segmented from './ui/Segmented';
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'dark', label: '다크' },
   { value: 'light', label: '라이트' },
+];
+
+const ON_OFF: { value: 'on' | 'off'; label: string }[] = [
+  { value: 'on', label: '켬' },
+  { value: 'off', label: '끔' },
 ];
 
 interface Props {
@@ -39,6 +45,7 @@ function SettingsForm({ focus, onCancel, onSaved }: { focus: 'lifehub' | null; o
   const [initial] = useState(loadConfig);
   const [clientId, setClientId] = useState(initial.clientId);
   const { theme, setTheme } = useTheme();
+  const previewOn = usePreviewEnabled();
 
   useEffect(() => {
     if (focus === 'lifehub') document.getElementById(LIFEHUB_SECTION_ID)?.scrollIntoView({ block: 'start' });
@@ -59,6 +66,17 @@ function SettingsForm({ focus, onCancel, onSaved }: { focus: 'lifehub' | null; o
         <div className="flex items-center justify-between gap-3">
           <span className="text-[13px] font-semibold" aria-hidden>화면 테마</span>
           <Segmented label="화면 테마" options={THEMES} value={theme} onChange={setTheme} />
+        </div>
+
+        {/* 비교 화면 앨범 아트의 30초 미리듣기 (iTunes). 끄면 iTunes 요청도 보내지 않는다. 바로 적용된다 */}
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[13px] font-semibold" aria-hidden>호버 미리듣기 (Apple 미리듣기)</span>
+          <Segmented
+            label="호버 미리듣기 (Apple 미리듣기)"
+            options={ON_OFF}
+            value={previewOn ? 'on' : 'off'}
+            onChange={v => setPreviewEnabled(v === 'on')}
+          />
         </div>
 
         <LifeHubSync />
